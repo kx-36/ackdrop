@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ackdrop"
+version = "0.1.0"
+description = "Test agent retries with two indistinguishable timeouts and a simulated inbox."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/kx-36/ackdrop"
+Demo = "https://kx-36.github.io/ackdrop/"
+
+[project.scripts]
+ackdrop = "ackdrop.__main__:main"
+
+[tool.setuptools]
+packages = ["ackdrop"]
+
+[tool.ruff]
+line-length = 100
