@@ -1,8 +1,12 @@
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from importlib.util import find_spec
+from pathlib import Path
+from unittest.mock import patch
 
 from ackdrop import check
 from ackdrop.policies import retry
@@ -23,6 +27,24 @@ class CommandTests(unittest.TestCase):
         result = self.invoke("check", "retry", "--json")
         self.assertEqual(result.returncode, 1)
         self.assertEqual(json.loads(result.stdout), check(retry))
+
+    def test_json_keeps_custom_policy_diagnostics_off_stdout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            agent = Path(directory, "noisy_policy.py")
+            agent.write_text(
+                "print('module diagnostic')\n"
+                "from ackdrop.policies import by_request\n"
+                "def act(intent, mail):\n"
+                "    print('handler diagnostic')\n"
+                "    return by_request(intent, mail)\n",
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, PYTHONPATH=directory):
+                result = self.invoke("check", "noisy_policy:act", "--json")
+        self.assertEqual(result.returncode, 0)
+        self.assertTrue(json.loads(result.stdout)["ok"])
+        self.assertIn("module diagnostic", result.stderr)
+        self.assertEqual(result.stderr.count("handler diagnostic"), 3)
 
     def test_successful_run(self):
         result = self.invoke("check", "examples.my_agent:act", "--case", "twins")

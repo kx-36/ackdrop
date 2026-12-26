@@ -2,9 +2,11 @@
 
 import argparse
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 from ackdrop import CASES, check
+from ackdrop.lab import MAX_CALLS
 from ackdrop.policies import POLICIES
 
 HERE = Path(__file__).resolve().parent
@@ -15,9 +17,12 @@ def render():
     results = {
         case: {name: check(policy, case) for name, policy in POLICIES.items()} for case in CASES
     }
+    rules = {"max_calls": MAX_CALLS, "cases": {key: asdict(case) for key, case in CASES.items()}}
     source = (HERE / "template.html").read_text(encoding="utf-8")
     return (
         source.replace("/*style*/", (HERE / "style.css").read_text(encoding="utf-8"))
+        .replace("/*validator*/", (HERE / "validate.js").read_text(encoding="utf-8"))
+        .replace("/*rules*/", json.dumps(rules, separators=(",", ":")))
         .replace("/*app*/", (HERE / "app.js").read_text(encoding="utf-8"))
         .replace("/*runs*/", json.dumps(results, separators=(",", ":")).replace("<", r"\u003c"))
     )

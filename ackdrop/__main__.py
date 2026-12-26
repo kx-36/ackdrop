@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from contextlib import nullcontext, redirect_stdout
 from importlib import import_module
 
 from .lab import CASES, Agent, check
@@ -37,11 +38,14 @@ def main(argv=None) -> int:
         print("\nTry  python -m ackdrop check retry  or  python -m ackdrop check request")
         return 0
 
-    try:
-        agent = resolve(args.agent)
-    except (AttributeError, ValueError, ImportError, TypeError) as exc:
-        cli.error(str(exc))
-    report = check(agent, args.case)
+    # A policy can print diagnostics both at import time and during a trial.
+    # Keep stdout a single JSON document for pipes and the local replay viewer.
+    with redirect_stdout(sys.stderr) if args.json else nullcontext():
+        try:
+            agent = resolve(args.agent)
+        except (AttributeError, ValueError, ImportError, TypeError) as exc:
+            cli.error(str(exc))
+        report = check(agent, args.case)
     if args.json:
         json.dump(report, sys.stdout, indent=2)
         print()

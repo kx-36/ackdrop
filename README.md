@@ -51,7 +51,9 @@ assert check(act, "twins")["ok"]
 python3 -m ackdrop check examples.my_agent:act --case twins --json > report.json
 ```
 
-Open the [replay page](https://kx-36.github.io/ackdrop/) or double-click [docs/index.html](docs/index.html). Select **Open local JSON** to inspect your report. The viewer reads files locally and imports only `ackdrop/v1` reports up to 64 KiB. The built-in replays come from Python runs. No inference takes place in the browser.
+With `--json`, ordinary Python print calls from your module and handler go to stderr. Keep stderr separate from the report. User diagnostics can contain private data.
+
+Open the [replay page](https://kx-36.github.io/ackdrop/) or double-click [docs/index.html](docs/index.html). Select **Open local JSON** to inspect your report. The viewer reads files locally and imports only `ackdrop/v1` reports up to 64 KiB. The viewer recomputes visible mailbox effects from the event order, keys, faults and lookup rules. It keeps your previous view if the file contradicts those observations. A replay cannot establish what code ran or what value the handler actually returned. The built-in replays come from Python runs. No inference takes place in the browser.
 
 The CLI returns `0` for success, `1` for a failed trial, and `2` for invalid arguments. The printed matrix is informational. To run from another project, install this checkout with `python3 -m pip install .` or use its Python API. The examples live in this repository.
 
@@ -97,7 +99,7 @@ python3 -m unittest discover -v
 python3 -m web.build --check
 ```
 
-After changing a policy or the page, rebuild the standalone demo with `python3 -m web.build`. The optional LangGraph test is skipped if the library is absent.
+After changing a policy or the page, rebuild the standalone demo with `python3 -m web.build`. The optional LangGraph test is skipped if the library is absent. With Node installed, the suite also checks the browser validator against Python traces and deliberately inconsistent reports.
 
 For a broader fault-injection environment see [Agent Fault Lab](https://github.com/vahapogut/agent-fault-lab). For real examples of the underlying design problem see [AgentScope Java #4612](https://github.com/agentscope-ai/agentscope-java/issues/4612) and [AgentProbe #222](https://github.com/chhayankjain/agentprobe-toolkit/issues/222). AckDrop is an independent teaching and testing project.
 

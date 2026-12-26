@@ -41,7 +41,9 @@ assert check(act, "twins")["ok"]
 python3 -m ackdrop check examples.my_agent:act --case twins --json > report.json
 ```
 
-访问[在线演示](https://kx-36.github.io/ackdrop/?lang=zh)或双击下载到本地的 [docs/index.html](docs/index.html)，点「打开本地 JSON」。结果在浏览器里读取，网页不上传文件。内置示例来自 Python 跑出的确定性记录。网页只做回放。
+使用 `--json` 时，模块导入和策略运行期间的普通 Python 打印内容会写到标准错误。请将它与 JSON 报告分开保存，调试日志可能含有隐私数据。
+
+访问[在线演示](https://kx-36.github.io/ackdrop/?lang=zh)或双击下载到本地的 [docs/index.html](docs/index.html)，点「打开本地 JSON」。结果在浏览器里读取，网页不上传文件。网页按事件顺序、去重键、故障和查询规则复核可观察的送达与回执。如果报告和记录矛盾，页面保留原结果。回放无法证明代码实际运行过，也无法核实策略最终返回的值。内置示例来自 Python 跑出的确定性记录。
 
 `check` 通过时返回 0，检查失败返回 1，命令参数错误返回 2。可在其他项目中用 `python3 -m pip install .` 安装仓库里的基础包。示例代码只在源码仓库中提供。
 
@@ -76,6 +78,6 @@ python -m ackdrop check examples.langgraph_retry:keyed
 - 导入文件限 64 KiB 的 `ackdrop/v1` JSON。只用虚构数据复现。通过这些有限场景无法证明并发、进程重启或去重键过期时的投递保证。
 - 欢迎[提交一个最小反例](https://github.com/kx-36/ackdrop/issues/new?template=counterexample.md)，写清每个请求原本应产生几次效果。不要贴真实邮箱、对话、密钥或原始日志。
 
-运行 `python3 -m unittest discover -v` 检查测试。启动 `python3 -m web.build` 可重建单文件演示，执行 `python3 -m web.build --check` 可检查网页是否与代码一致。未安装 LangGraph 时只跳过该集成测试。
+运行 `python3 -m unittest discover -v` 检查测试。启动 `python3 -m web.build` 可重建单文件演示，执行 `python3 -m web.build --check` 可检查网页是否与代码一致。未安装 LangGraph 时跳过该集成测试。安装 Node 后，还会用 Python 生成的记录和刻意修改的矛盾记录来检验网页导入逻辑。
 
 [MIT 许可](LICENSE)

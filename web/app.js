@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const all = JSON.parse($("reports").textContent);
 const cases = Object.keys(all);
+const rules = JSON.parse($("rules").textContent);
 const strategies = Object.keys(all.basic);
 const params = new URLSearchParams(location.search);
 const site = "https://kx-36.github.io/ackdrop/";
@@ -279,38 +280,6 @@ function render() {
   $("note").textContent = tr("Simulated email · Offline Python replays · No model calls","模拟邮箱 · 回放 Python 实测记录 · 不调用模型");
 }
 
-function validReport(r) {
-  const data = v => v && typeof v==="object" && !Array.isArray(v);
-  const keys = (v, allowed) => data(v) && Object.keys(v).sort().join(",")===allowed;
-  const tags = ["duplicate","missing","unconfirmed","wrong_receipt","fault_missed","agent_error","over_budget"];
-  const receipt = v => typeof v==="string" && /^M([1-9]|1[0-2])$/.test(v);
-  if (!keys(r,"case,ok,runs,schema") || r.schema!=="ackdrop/v1" || !cases.includes(r.case) ||
-      !Array.isArray(r.runs) || r.runs.length!==3) return false;
-  const ids = r.case==="twins" ? ["A","B"] : ["A"];
-  if (!r.runs.every((run,i)=>{
-    if (!keys(run,"deliveries,events,issues,ok,world") || run.world!==["control","before","after"][i] ||
-        !Array.isArray(run.deliveries) || run.deliveries.length!==ids.length ||
-        !Array.isArray(run.issues) || run.issues.length>tags.length || !run.issues.every(x=>tags.includes(x)) ||
-        run.ok!==(run.issues.length===0) || !Array.isArray(run.events) || run.events.length>6*ids.length) return false;
-    const counts = ids.map(()=>0), calls = ids.map(()=>0);
-    let next = 1;
-    for (const e of run.events) {
-      if (!keys(e,"effect,intent,key,op,saw") || !ids.includes(e.intent) ||
-          !["lookup","send"].includes(e.op) ||
-          !(e.key===null || (typeof e.key==="string" && /^K([1-9]|1[0-2])$/.test(e.key))) ||
-          !(receipt(e.saw) || ["timeout","empty"].includes(e.saw))) return false;
-      const idx = ids.indexOf(e.intent);
-      if (++calls[idx]>6) return false;
-      if (e.effect!==null) {
-        if (e.effect!=="M"+next++ || e.op!=="send") return false;
-        counts[idx]++;
-      }
-    }
-    return counts.every((v,j)=>v===run.deliveries[j] && (!run.ok || v===1));
-  })) return false;
-  return r.ok===r.runs.every(run=>run.ok);
-}
-
 async function copy(text, target) {
   try {
     await navigator.clipboard.writeText(text);
@@ -353,7 +322,7 @@ $("file").onchange=async event=>{
   try {
     if (file.size>65536) throw new Error();
     const data=JSON.parse(await file.text());
-    if (!validReport(data)) throw new Error();
+    if (!validReport(data, rules)) throw new Error();
     imported=data;
     scenario=data.case;
     quiz=false;
@@ -362,8 +331,8 @@ $("file").onchange=async event=>{
     render();
     $("case").scrollIntoView({block:"start"});
   } catch {
-    $("fileNote").textContent=tr("Use an ackdrop/v1 JSON file up to 64 KiB. Your current view is unchanged.",
-      "请选择不超过 64 KiB 的 ackdrop/v1 JSON 文件。原结果已保留。");
+    $("fileNote").textContent=tr("Expected a consistent ackdrop/v1 JSON replay up to 64 KiB. The previous result is still shown.",
+      "请检查报告中的回执、送达数和故障是否一致，并选择不超过 64 KiB 的 ackdrop/v1 JSON 文件。原结果已保留。");
   }
 };
 render();
