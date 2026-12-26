@@ -6,6 +6,7 @@ import sys
 from contextlib import nullcontext, redirect_stdout
 from importlib import import_module
 
+from . import __version__
 from .lab import CASES, Agent, check
 from .policies import POLICIES
 
@@ -24,6 +25,7 @@ def resolve(name: str) -> Agent:
 
 def main(argv=None) -> int:
     cli = argparse.ArgumentParser(description="Test a policy against ambiguous send timeouts.")
+    cli.add_argument("--version", action="version", version=f"ackdrop {__version__}")
     subs = cli.add_subparsers(dest="command")
     probe = subs.add_parser("check", help="Return 1 when any trial fails.")
     probe.add_argument("agent", help=", ".join(POLICIES) + " or trusted module:function")

@@ -10,6 +10,12 @@ AckDrop is a small Python test harness for the retry code around an AI agent's t
 
 Each run starts with an empty inbox. A passing run must deliver **one message per user request** and return the matching receipt that the handler actually observed. A no-fault control catches policies that break ordinary sends.
 
+## Download one file
+
+With Python 3.10+, download [ackdrop.pyz](https://github.com/kx-36/ackdrop/releases/download/v0.1.1/ackdrop.pyz) and run `python3 ackdrop.pyz check request --case twins --json > report.json`. Open the [offline viewer](https://github.com/kx-36/ackdrop/releases/download/v0.1.1/ackdrop.html) and choose **Open local JSON**. Change `request` to `retry` to reproduce the duplicate. Everything runs locally.
+
+For your own handler, install the [wheel](https://github.com/kx-36/ackdrop/releases/download/v0.1.1/ackdrop-0.1.1-py3-none-any.whl) in a virtual environment with `python3 -m pip install ./ackdrop-0.1.1-py3-none-any.whl` or use the checkout below. The [release](https://github.com/kx-36/ackdrop/releases/tag/v0.1.1) includes checksums.
+
 ## Run it in a minute
 
 Python 3.10+ and a checkout are enough. The reference policies run offline without an API key, a model, or any extra packages.
@@ -97,6 +103,7 @@ Can you make the total count look right while one request is duplicated and anot
 ```sh
 python3 -m unittest discover -v
 python3 -m web.build --check
+python3 -m tools.build_zipapp dist/ackdrop.pyz
 ```
 
 After changing a policy or the page, rebuild the standalone demo with `python3 -m web.build`. The optional LangGraph test is skipped if the library is absent. With Node installed, the suite also checks the browser validator against Python traces and deliberately inconsistent reports.

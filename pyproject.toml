@@ -1,14 +1,17 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ackdrop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Test agent retries with two indistinguishable timeouts and a simulated inbox."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "kx-36"}]
+keywords = ["agents", "idempotency", "retries", "testing", "fault-injection"]
 dependencies = []
 
 [project.urls]

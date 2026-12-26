@@ -8,6 +8,12 @@ AckDrop 是一个针对 Agent 工具调用重试的 Python 测试工具。模拟
 
 这个差别会改变结果。直接重试在第一种情况下能补发，在第二种情况下会重复发送。**每个独立请求都只送达一次，且处理程序返回实际见过的对应回执**，才算通过。每组还会跑一次正常对照。
 
+## 单文件试用
+
+准备 Python 3.10 或更新版本，下载 [ackdrop.pyz](https://github.com/kx-36/ackdrop/releases/download/v0.1.1/ackdrop.pyz)，运行 `python3 ackdrop.pyz check request --case twins --json > report.json`。打开[离线回放页](https://github.com/kx-36/ackdrop/releases/download/v0.1.1/ackdrop.html)，选择刚生成的 JSON 文件。把 `request` 换成 `retry` 再运行一次，可以看到重复投递。
+
+要测试自己的处理函数，可下载 [wheel](https://github.com/kx-36/ackdrop/releases/download/v0.1.1/ackdrop-0.1.1-py3-none-any.whl)，在虚拟环境执行 `python3 -m pip install ./ackdrop-0.1.1-py3-none-any.whl`，也可以直接使用下面的源码。[发行页](https://github.com/kx-36/ackdrop/releases/tag/v0.1.1)提供校验文件。
+
 ## 一分钟复现
 
 使用 Python 3.10 或更新版本。基础测试无需安装依赖，不联网、不会发出真实邮件，也不需要模型密钥。
